@@ -6,19 +6,19 @@ DOCKER_IMAGE = ghcr.io/laenzlinger/setlist
 RUN ?= docker run --rm --user "$(shell id -u)":"$(shell id -g)" -v $(shell pwd)/test/Repertoire:/repertoire $(DOCKER_IMAGE)
 
 build: ## build the binary
-	go build -o setlist main.go
+	mise exec -- go build -o setlist main.go
 
 run: ## run the application
-	go run main.go
+	mise exec -- go run main.go
 
 install: ## run the application
-	go install main.go
+	mise exec -- go install main.go
 
 generate: ## generate code
-	go generate ./...
+	mise exec -- go generate ./...
 
 test: ## run tests
-	go test ./...
+	mise exec -- go test ./...
 
 test-integration: clean docker-build ## run integration tests
 	$(RUN) clean
@@ -31,12 +31,12 @@ test-integration: clean docker-build ## run integration tests
 test-all: lint test test-integration
 
 lint: ## lint source code
-	golangci-lint run
+	mise exec -- golangci-lint run
 
 clean: ## clean all output files
 	rm -f setlist
 	rm -rf dist
-	go clean -testcache
+	mise exec -- go clean -testcache
 
 docker-build: build ## build the docker image (native arch)
 	@mkdir -p linux/$(shell go env GOARCH)
@@ -45,7 +45,7 @@ docker-build: build ## build the docker image (native arch)
 	@rm -rf linux
 
 docker-build-multiarch: ## build multi-arch docker image via goreleaser snapshot
-	goreleaser release --snapshot --clean
+	mise exec -- goreleaser release --snapshot --clean
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
