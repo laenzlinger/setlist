@@ -39,9 +39,9 @@ clean: ## clean all output files
 	mise exec -- go clean -testcache
 
 docker-build: build ## build the docker image (native arch)
-	@mkdir -p linux/$(shell go env GOARCH)
-	@cp setlist linux/$(shell go env GOARCH)/setlist
-	docker build --build-arg TARGETPLATFORM=linux/$(shell go env GOARCH) -t $(DOCKER_IMAGE):latest .
+	@mkdir -p linux/$(shell mise exec -- go env GOARCH)
+	@cp setlist linux/$(shell mise exec -- go env GOARCH)/setlist
+	docker build --build-arg TARGETPLATFORM=linux/$(shell mise exec -- go env GOARCH) -t $(DOCKER_IMAGE):latest .
 	@rm -rf linux
 
 docker-build-multiarch: ## build multi-arch docker image via goreleaser snapshot
